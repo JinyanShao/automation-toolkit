@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Consolidated duplicate CI workflows into `.github/workflows/file-organizer-ci.yml`, covering Ubuntu, macOS, and Windows across Python 3.10, 3.12, and 3.14 on pushes to `main` and pull requests.
+- Clarified in `README.md` that `file-organizer` is the only implemented utility in this repository.
+
 ## [1.0.0] - 2026-07-17
 
 ### Added

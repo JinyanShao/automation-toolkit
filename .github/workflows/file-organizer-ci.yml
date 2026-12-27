@@ -3,13 +3,8 @@ name: File Organizer CI
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "file-organizer/**"
-      - ".github/workflows/file-organizer-ci.yml"
+    branches: [main]
   pull_request:
-    paths:
-      - "file-organizer/**"
-      - ".github/workflows/file-organizer-ci.yml"
 
 permissions:
   contents: read
@@ -22,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.10", "3.14"]
+        python-version: ["3.10", "3.12", "3.14"]
 
     defaults:
       run:

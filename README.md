@@ -73,9 +73,8 @@ python3 -m pip install -e '.[dev]'
 python3 -m pytest --cov=file_organizer --cov-fail-under=85
 ```
 
-## Planned tools
+## Scope
 
-- Log Analyzer
-- CSV Cleaner
+This repository currently contains one implemented utility (`file-organizer`).
 
 Licensed under the [MIT License](LICENSE).
