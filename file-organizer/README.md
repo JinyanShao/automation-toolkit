@@ -128,7 +128,7 @@ The hidden file and existing directory remain unchanged.
 | Rule | Destination examples |
 | --- | --- |
 | `type` | `Images`, `Documents`, `Code`, `Others` |
-| `size` | `Small (<1MiB)`, `Medium (1-10MiB)`, `Large (>=10MiB)` |
+| `size` | `Small (below 1MiB)`, `Medium (1-10MiB)`, `Large (10MiB and above)` |
 | `year` | `2024`, `2025`, `2026` |
 
 ## Conflict strategies

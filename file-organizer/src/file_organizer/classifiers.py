@@ -63,10 +63,10 @@ def classify_by_size(path: Path) -> str:
     """Classify a file into stable binary-size ranges."""
     size = path.stat().st_size
     if size < ONE_MIB:
-        return "Small (<1MiB)"
+        return "Small (below 1MiB)"
     if size < TEN_MIB:
         return "Medium (1-10MiB)"
-    return "Large (>=10MiB)"
+    return "Large (10MiB and above)"
 
 
 def classify_by_year(path: Path) -> str:

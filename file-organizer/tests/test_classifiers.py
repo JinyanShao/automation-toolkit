@@ -30,10 +30,10 @@ def test_classify_by_type(filename: str, expected: str) -> None:
 @pytest.mark.parametrize(
     ("size", "expected"),
     [
-        (ONE_MIB - 1, "Small (<1MiB)"),
+        (ONE_MIB - 1, "Small (below 1MiB)"),
         (ONE_MIB, "Medium (1-10MiB)"),
         (TEN_MIB - 1, "Medium (1-10MiB)"),
-        (TEN_MIB, "Large (>=10MiB)"),
+        (TEN_MIB, "Large (10MiB and above)"),
     ],
 )
 def test_classify_by_size_boundaries(tmp_path: Path, size: int, expected: str) -> None:
@@ -41,6 +41,16 @@ def test_classify_by_size_boundaries(tmp_path: Path, size: int, expected: str) -
     with sample.open("wb") as file:
         file.truncate(size)
     assert classify_by_size(sample) == expected
+
+
+def test_size_category_names_are_portable() -> None:
+    invalid_windows_characters = set('<>:"/\\|?*')
+    for category in (
+        "Small (below 1MiB)",
+        "Medium (1-10MiB)",
+        "Large (10MiB and above)",
+    ):
+        assert not invalid_windows_characters.intersection(category)
 
 
 def test_classify_by_year_uses_modification_time(tmp_path: Path) -> None:

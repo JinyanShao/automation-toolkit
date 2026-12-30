@@ -83,6 +83,17 @@ def test_organize_moves_unicode_filename(tmp_path: Path) -> None:
     assert result.moved == 1
 
 
+def test_organize_moves_file_by_size(tmp_path: Path) -> None:
+    source = tmp_path / "sample.bin"
+    source.write_bytes(b"content")
+
+    result = organize(tmp_path, Rule.SIZE)
+
+    assert not source.exists()
+    assert (tmp_path / "Small (below 1MiB)" / source.name).read_bytes() == b"content"
+    assert result.moved == 1
+
+
 def test_default_conflict_strategy_skips_without_overwriting(tmp_path: Path) -> None:
     source = tmp_path / "report.txt"
     source.write_text("new", encoding="utf-8")
