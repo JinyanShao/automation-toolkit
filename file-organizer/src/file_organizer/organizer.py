@@ -107,6 +107,27 @@ def _print_error(message: str) -> None:
     print(message, file=sys.stderr)
 
 
+def _remove_source_after_link(
+    source: str | Path,
+    destination: str | Path,
+    *,
+    source_fd: int | None = None,
+    destination_fd: int | None = None,
+) -> None:
+    """Remove the source name, rolling back the new destination link on failure."""
+    try:
+        os.unlink(source, dir_fd=source_fd)
+    except FileNotFoundError:
+        # The source name is already gone, so the destination link is now the surviving copy.
+        return
+    except OSError:
+        try:
+            os.unlink(destination, dir_fd=destination_fd)
+        except OSError:
+            pass
+        raise
+
+
 def _move_without_overwrite(source: Path, destination: Path) -> None:
     """Create the destination atomically, then remove the source name.
 
@@ -154,7 +175,12 @@ def _move_without_overwrite(source: Path, destination: Path) -> None:
                     dst_dir_fd=destination_fd,
                     follow_symlinks=False,
                 )
-                os.unlink(source.name, dir_fd=source_fd)
+                _remove_source_after_link(
+                    source.name,
+                    destination.name,
+                    source_fd=source_fd,
+                    destination_fd=destination_fd,
+                )
             finally:
                 os.close(destination_fd)
         finally:
@@ -181,7 +207,7 @@ def _move_without_overwrite(source: Path, destination: Path) -> None:
         )
 
     os.link(source, destination, follow_symlinks=False)
-    source.unlink()
+    _remove_source_after_link(source, destination)
 
 
 def _renamed_destination(destination: Path, reserved: set[str]) -> Path:

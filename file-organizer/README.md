@@ -16,6 +16,7 @@ A command-line tool that organizes visible, top-level files by type, size, or mo
 - `--conflict rename` preserves both files by choosing names such as `report (1).txt`.
 - A source and destination that refer to the same file object are always skipped.
 - Destination entries are created atomically without replacing an existing file, including when another process creates the name after planning.
+- If removing the original name fails for a reason other than the source already being gone, the new destination link is rolled back so a failed move does not leave a duplicate.
 - On POSIX, category directories are opened without following symbolic links; a symbolic-link category directory fails closed and leaves the source in place.
 - Moves create a hard link at the destination before removing the source name. If hard links are unavailable or the destination is on another filesystem, the move fails and the source is retained.
 

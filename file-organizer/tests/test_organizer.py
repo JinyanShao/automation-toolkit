@@ -222,6 +222,60 @@ def test_move_failure_is_reported_without_losing_source(
     assert errors == ["ERROR    report.txt: move denied"]
 
 
+def test_failed_source_removal_rolls_back_destination_link(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "report.txt"
+    source.write_text("content", encoding="utf-8")
+    destination = tmp_path / "Documents" / source.name
+    original_unlink = os.unlink
+    calls = 0
+
+    def fail_first_unlink(path: object, *args: object, **kwargs: object) -> None:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise PermissionError("cannot remove source name")
+        original_unlink(path, *args, **kwargs)
+
+    monkeypatch.setattr("file_organizer.organizer.os.unlink", fail_first_unlink)
+    errors: list[str] = []
+    result = organize(tmp_path, output=lambda message: None, error_output=errors.append)
+
+    assert calls == 2
+    assert source.read_text(encoding="utf-8") == "content"
+    assert not destination.exists()
+    assert result.failed == 1
+    assert result.moved == 0
+    assert errors == ["ERROR    report.txt: cannot remove source name"]
+
+
+def test_source_removed_during_link_keeps_destination_as_moved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "report.txt"
+    source.write_text("content", encoding="utf-8")
+    destination = tmp_path / "Documents" / source.name
+    original_unlink = os.unlink
+    calls = 0
+
+    def disappear_after_link(path: object, *args: object, **kwargs: object) -> None:
+        nonlocal calls
+        calls += 1
+        original_unlink(path, *args, **kwargs)
+        if calls == 1:
+            raise FileNotFoundError("source name already removed")
+
+    monkeypatch.setattr("file_organizer.organizer.os.unlink", disappear_after_link)
+    result = organize(tmp_path, output=lambda message: None)
+
+    assert calls == 1
+    assert not source.exists()
+    assert destination.read_text(encoding="utf-8") == "content"
+    assert result.moved == 1
+    assert result.failed == 0
+
+
 def test_deleted_file_during_classification_raises_clear_error(tmp_path: Path) -> None:
     source = tmp_path / "report.txt"
     source.write_text("content", encoding="utf-8")

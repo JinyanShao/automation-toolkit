@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - Use filesystem-safe size category folder names (`Small (below 1MiB)` and `Large (10MiB and above)`) so the `size` rule works on Windows instead of failing on invalid `<` and `>` characters.
+- Roll back the newly created destination link when removing the original source name fails, avoiding a leftover duplicate after a reported move failure.
 
 ## [1.0.0] - 2026-07-17
 
